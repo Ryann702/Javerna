@@ -45,6 +45,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return erro(HttpStatus.CONFLICT, "A operação viola uma regra de integridade.", request);
     }
 
+    @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+    public ResponseEntity<ErroApi> credenciaisInvalidas(HttpServletRequest request) {
+        return erro(HttpStatus.UNAUTHORIZED, "Credenciais inválidas.", request);
+    }
+
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErroApi> proibido(HttpServletRequest request) {
+        return erro(HttpStatus.FORBIDDEN, "Perfil sem permissão.", request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroApi> inesperado(Exception ex, HttpServletRequest request) {
         LoggerFactory.getLogger(ApiExceptionHandler.class).error("Erro ao processar a requisição", ex);
