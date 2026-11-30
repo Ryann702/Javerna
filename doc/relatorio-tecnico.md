@@ -2,6 +2,38 @@
 
 ## Modelo e tipos
 
+As seções sobre o modelo descrevem a primeira etapa. Na API REST, os dados
+continuam no PostgreSQL. As requisições, os perfis e a carga de demonstração
+estão descritos no README.
+
+### Consulta de expedições da API
+
+Na execução da coleção do Postman, o Hibernate gerou o seguinte SQL
+para a busca com situação, início, fim, caverna e orçamento mínimo:
+
+```sql
+select e1_0.id, e1_0.codigo, e1_0.titulo, e1_0.objetivo,
+       e1_0.inicio_previsto, e1_0.termino_previsto, e1_0.orcamento_aprovado,
+       e1_0.quantidade_maxima_participantes, e1_0.situacao, c1_0.id
+from expedicao e1_0 join caverna c1_0 on c1_0.id=e1_0.caverna_id
+where e1_0.situacao=? and e1_0.inicio_previsto>=? and e1_0.inicio_previsto<=?
+  and c1_0.id=? and e1_0.orcamento_aprovado>=?
+order by 1 offset ? rows fetch first ? rows only
+```
+
+Os parâmetros entram em predicados separados no fragmento BuscaExpedicoesImpl.
+Sem filtros, a mesma projeção é executada sem WHERE. A ordenação pelo primeiro
+campo (id) mantém as páginas em ordem. Cada linha representa uma expedição;
+o join com caverna tem destino único. A listagem não lê o PDF do plano.
+
+### Autenticação da API
+
+O login compara a senha pelo BCrypt e emite um JWT assinado por uma hora.
+Os perfis ADMIN e CONSULTA são suficientes para a demonstração de escrita
+e leitura. O catálogo em memória dispensa um CRUD de usuários; as senhas são
+configuradas no ambiente. Cada chamada protegida envia o token no cabeçalho
+Authorization. A chave fica em memória durante a execução da aplicação.
+
 O modelo possui 14 entidades. `ParticipacaoExpedicao` e `UtilizacaoEquipamento`
 representam associações com atributos próprios. A participação registra o papel
 da pessoa na expedição; a utilização registra retirada, devolução e responsável

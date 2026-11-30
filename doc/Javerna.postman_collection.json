@@ -1,0 +1,980 @@
+{
+  "info": {
+    "name": "Javerna",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "senhaAdmin",
+      "value": ""
+    },
+    {
+      "key": "senhaConsulta",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/api/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"admin\",\n  \"senha\": \"{{senhaAdmin}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login consulta",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/api/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"consulta\",\n  \"senha\": \"{{senhaConsulta}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"tokenConsulta\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sem token",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/cavernas",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escrita com perfil de leitura",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/api/cavernas",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoAmbiental\": \"POSTMAN-{{rodada}}\",\n  \"nomeOficial\": \"Gruta de teste\",\n  \"municipio\": \"Campina Grande\",\n  \"unidadeFederativa\": \"PB\",\n  \"altitude\": 400,\n  \"extensaoConhecida\": 150,\n  \"dataUltimaInspecao\": \"2026-11-01\",\n  \"acessoPermitido\": true,\n  \"localizacao\": {\n    \"latitude\": -7.48,\n    \"longitude\": -36.28,\n    \"datumGeodesico\": \"SIRGAS2000\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Campos inválidos",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/api/cavernas",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Criar cavernas",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/api/cavernas",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoAmbiental\": \"POSTMAN-{{rodada}}\",\n  \"nomeOficial\": \"Gruta de teste\",\n  \"municipio\": \"Campina Grande\",\n  \"unidadeFederativa\": \"PB\",\n  \"altitude\": 400,\n  \"extensaoConhecida\": 150,\n  \"dataUltimaInspecao\": \"2026-11-01\",\n  \"acessoPermitido\": true,\n  \"localizacao\": {\n    \"latitude\": -7.48,\n    \"longitude\": -36.28,\n    \"datumGeodesico\": \"SIRGAS2000\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set(\"rodada\", Date.now().toString());"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"cavernaId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar cavernas",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/cavernas",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar cavernas",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/cavernas/{{cavernaId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas",
+            "{{cavernaId}}"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atualizar cavernas",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{base}}/api/cavernas/{{cavernaId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas",
+            "{{cavernaId}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoAmbiental\": \"POSTMAN-{{rodada}}\",\n  \"nomeOficial\": \"Gruta atualizada\",\n  \"municipio\": \"Campina Grande\",\n  \"unidadeFederativa\": \"PB\",\n  \"altitude\": 400,\n  \"extensaoConhecida\": 150,\n  \"dataUltimaInspecao\": \"2026-11-01\",\n  \"acessoPermitido\": true,\n  \"localizacao\": {\n    \"latitude\": -7.48,\n    \"longitude\": -36.28,\n    \"datumGeodesico\": \"SIRGAS2000\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Criar expedicoes",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base}}/api/expedicoes",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"EXP-{{rodada}}\",\n  \"titulo\": \"Visita de campo\",\n  \"objetivo\": \"Mapear o setor\",\n  \"inicioPrevisto\": \"2026-11-10T08:00\",\n  \"terminoPrevisto\": \"2026-11-10T18:00\",\n  \"orcamentoAprovado\": 1500,\n  \"quantidadeMaximaParticipantes\": 5,\n  \"situacao\": \"PLANEJADA\",\n  \"cavernaId\": \"{{cavernaId}}\",\n  \"plano\": {\n    \"procedimentosEvacuacao\": \"Retornar pela entrada\",\n    \"pontoExternoEncontro\": \"Portaria\",\n    \"tempoMaximoSemComunicacao\": 30,\n    \"telefoneEmergencia\": \"193\",\n    \"necessitaEquipeMedica\": false,\n    \"mapaRota\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggMjE0ID4+CnN0cmVhbQpCVCAvRjEgMTggVGYgNTAgNzQwIFRkIChKYXZlcm5hIC0gZGFkb3MgZGUgZGVtb25zdHJhY2FvKSBUaiAwIC0zNSBUZCAvRjEgMTIgVGYgKERvY3VtZW50byBmaWN0aWNpbywgc2VtIHZhbGlkYWRlIGUgc2VtIGFzc2luYXR1cmEgcmVhbC4pIFRqIDAgLTI1IFRkIChBbmV4byB1c2FkbyBzb21lbnRlIHBhcmEgdGVzdGFyIHBlcnNpc3RlbmNpYSBlIGRvd25sb2FkLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDMxMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjU3NQolJUVPRgo=\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"expedicaoId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar expedicoes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/expedicoes",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenConsulta}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar expedicoes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/expedicoes/{{expedicaoId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes",
+            "{{expedicaoId}}"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atualizar expedicoes",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{base}}/api/expedicoes/{{expedicaoId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes",
+            "{{expedicaoId}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"EXP-{{rodada}}\",\n  \"titulo\": \"Visita atualizada\",\n  \"objetivo\": \"Mapear o setor\",\n  \"inicioPrevisto\": \"2026-11-10T08:00\",\n  \"terminoPrevisto\": \"2026-11-10T18:00\",\n  \"orcamentoAprovado\": 1500,\n  \"quantidadeMaximaParticipantes\": 5,\n  \"situacao\": \"PLANEJADA\",\n  \"cavernaId\": \"{{cavernaId}}\",\n  \"plano\": {\n    \"procedimentosEvacuacao\": \"Retornar pela entrada\",\n    \"pontoExternoEncontro\": \"Portaria\",\n    \"tempoMaximoSemComunicacao\": 30,\n    \"telefoneEmergencia\": \"193\",\n    \"necessitaEquipeMedica\": false,\n    \"mapaRota\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggMjE0ID4+CnN0cmVhbQpCVCAvRjEgMTggVGYgNTAgNzQwIFRkIChKYXZlcm5hIC0gZGFkb3MgZGUgZGVtb25zdHJhY2FvKSBUaiAwIC0zNSBUZCAvRjEgMTIgVGYgKERvY3VtZW50byBmaWN0aWNpbywgc2VtIHZhbGlkYWRlIGUgc2VtIGFzc2luYXR1cmEgcmVhbC4pIFRqIDAgLTI1IFRkIChBbmV4byB1c2FkbyBzb21lbnRlIHBhcmEgdGVzdGFyIHBlcnNpc3RlbmNpYSBlIGRvd25sb2FkLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDMxMSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjU3NQolJUVPRgo=\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Criteria com filtros combinados",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/expedicoes?situacao=PLANEJADA&inicio=2026-11-01T00:00&fim=2026-11-30T23:59&cavernaId={{cavernaId}}&orcamentoMinimo=500",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes"
+          ],
+          "query": [
+            {
+              "key": "situacao",
+              "value": "PLANEJADA"
+            },
+            {
+              "key": "inicio",
+              "value": "2026-11-01T00:00"
+            },
+            {
+              "key": "fim",
+              "value": "2026-11-30T23:59"
+            },
+            {
+              "key": "cavernaId",
+              "value": "{{cavernaId}}"
+            },
+            {
+              "key": "orcamentoMinimo",
+              "value": "500"
+            }
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Somente a expedição criada\", () => pm.expect(pm.response.json().map(e => e.id)).to.eql([Number(pm.collectionVariables.get(\"expedicaoId\"))]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Criteria sem resultados",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/expedicoes?cavernaId={{cavernaId}}&orcamentoMinimo=999999",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes"
+          ],
+          "query": [
+            {
+              "key": "cavernaId",
+              "value": "{{cavernaId}}"
+            },
+            {
+              "key": "orcamentoMinimo",
+              "value": "999999"
+            }
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Lista vazia\", () => pm.expect(pm.response.json()).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Substituir mapa PDF",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{base}}/api/expedicoes/{{expedicaoId}}/mapa",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes",
+            "{{expedicaoId}}",
+            "mapa"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "arquivo",
+              "type": "file",
+              "src": "src/main/resources/seed/demonstracao.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Baixar mapa PDF",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/expedicoes/{{expedicaoId}}/mapa",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes",
+            "{{expedicaoId}}",
+            "mapa"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remover expedicoes",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{base}}/api/expedicoes/{{expedicaoId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes",
+            "{{expedicaoId}}"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirmar remoção expedicoes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/expedicoes/{{expedicaoId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "expedicoes",
+            "{{expedicaoId}}"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remover cavernas",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{base}}/api/cavernas/{{cavernaId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas",
+            "{{cavernaId}}"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirmar remoção cavernas",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/cavernas/{{cavernaId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "cavernas",
+            "{{cavernaId}}"
+          ]
+        },
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

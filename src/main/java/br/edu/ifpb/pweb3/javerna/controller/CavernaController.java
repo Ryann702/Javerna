@@ -40,6 +40,11 @@ public class CavernaController {
 
 
 
+    @PutMapping("/{id}")
+    public CavernaSaida atualizar(@PathVariable Long id, @Valid @RequestBody CavernaEntrada entrada) {
+        return service.atualizar(id, entrada);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remover(@PathVariable Long id) {
         service.remover(id);

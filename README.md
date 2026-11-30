@@ -1,5 +1,44 @@
 # Javerna
 
+## Etapa 2 — API REST
+
+Use Java 17, Maven e um PostgreSQL local. Crie um banco vazio chamado
+`javerna` e conceda ao usuário da aplicação permissão para criar tabelas
+no esquema. Na raiz do projeto, configure no PowerShell:
+
+```powershell
+$env:JAVERNA_DB_URL = 'jdbc:postgresql://localhost:5432/javerna'
+$env:JAVERNA_DB_USER = 'postgres'
+$env:JAVERNA_DB_PASSWORD = Read-Host 'Senha do PostgreSQL'
+$env:JAVERNA_SENHA_ADMIN = Read-Host 'Defina a senha do administrador'
+$env:JAVERNA_SENHA_CONSULTA = Read-Host 'Defina a senha do leitor'
+mvn spring-boot:run "-Dspring-boot.run.profiles=demo"
+```
+
+O perfil `demo` cria ou atualiza as tabelas, carrega os dados fictícios da
+primeira etapa e mostra o SQL no terminal. Use um banco dedicado à apresentação.
+Sem esse perfil, a aplicação espera um esquema já preparado.
+
+### Demonstração no Postman
+
+Importe [a coleção](doc/Javerna.postman_collection.json). Preencha as variáveis
+`senhaAdmin` e `senhaConsulta` com as senhas escolhidas acima. A URL padrão
+é `http://localhost:8080`. Execute os pedidos na ordem da coleção. Os logins
+gravam os tokens e os cadastros gravam os IDs usados nas operações seguintes.
+No pedido **Substituir mapa PDF**, selecione o arquivo
+`src/main/resources/seed/demonstracao.pdf` no campo multipart `arquivo`
+se o Postman pedir o caminho local. O cadastro de expedição já traz esse
+PDF em Base64 porque o modelo exige um plano com mapa desde a criação.
+No PUT, omitir o mapa preserva o arquivo atual. O limite é 1 MiB.
+
+### Testes
+
+`mvn test` executa os testes automatizados, incluindo os de integração com
+PostgreSQL temporário. O [relatório técnico](doc/relatorio-tecnico.md)
+descreve a consulta Criteria e a autenticação.
+
+## Etapa 1 — modelo JPA
+
 Projeto desenvolvido na disciplina de Programação para a Web 3 do curso de
 Engenharia de Software do IFPB.
 
