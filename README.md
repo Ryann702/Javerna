@@ -31,22 +31,11 @@ se o Postman pedir o caminho local. O cadastro de expedição já traz esse
 PDF em Base64 porque o modelo exige um plano com mapa desde a criação.
 No PUT, omitir o mapa preserva o arquivo atual. O limite é 1 MiB.
 
-### Onde encontrar cada requisito
+### Testes
 
-Os pacotes abaixo ficam em `src/main/java/br/edu/ifpb/pweb3/javerna`.
-
-| O que demonstrar | Onde olhar e o que explicar |
-|---|---|
-| CRUD e HTTP | `controller/CavernaController` e `controller/ExpedicaoController`. POST devolve 201 e Location, GET consulta, PUT atualiza e DELETE devolve 204. |
-| Persistência e camadas | Os controllers recebem JSON, os serviços cuidam da transação e os repositórios estendem JpaRepository. A expedição recebe o ID da caverna; o serviço busca a entidade e mantém o vínculo nos dois lados. |
-| DTOs e validação | `dto/CavernaEntrada` e `dto/ExpedicaoEntrada` definem campos aceitos. `@Valid` verifica a entrada e o plano. O BeanUtils do Spring copia campos compatíveis. A resposta de expedição traz o ID da caverna e deixa os bytes para a rota de download. |
-| Regras do domínio | `service/ExpedicaoService` verifica datas, limite de participantes e troca de caverna. Uma expedição com setores ou coletas vinculados não pode passar para outra caverna. |
-| Criteria e SQL | `repository/BuscaExpedicoesImpl` cria um predicado para cada filtro informado e combina os predicados com AND. A consulta seleciona os campos do DTO, ordena pelo ID e aplica paginação. A associação com caverna é muitos-para-um: cada expedição tem uma caverna, então o join não multiplica a linha. Compare o SQL de listar sem filtros e com filtros no terminal. |
-| Respostas de erro | `exception/ApiExceptionHandler` trata validação (400), recurso inexistente (404) e conflito (409). Os filtros de segurança também geram JSON para 401 e 403. |
-| Login e JWT | `security/LoginController` autentica usuário e senha, depois assina um JWT válido por uma hora. `SegurancaConfig` verifica a assinatura e a validade a cada pedido. A chave é gerada na inicialização; reiniciar requer novo login. A demonstração usa uma instância da aplicação. |
-| Perfis | O Spring Security mantém dois usuários em memória com senhas codificadas em BCrypt. As senhas vêm do ambiente para permitir repetir a demonstração. `consulta` lê e `admin` também escreve. A cadeia de filtros protege as rotas e há `@PreAuthorize` na criação de expedição e no upload. |
-| Arquivo | PUT e GET em `/api/expedicoes/{id}/mapa`. O serviço verifica tamanho e assinatura inicial de PDF e usa o mapa do plano de segurança existente. |
-| Testes | `mvn test` roda os testes com PostgreSQL temporário. Para executar também a coleção no teste HTTP, defina `JAVERNA_NEWMAN_CLI` com o caminho do arquivo `bin/newman.js` do Newman e tenha o Node no PATH. |
+`mvn test` executa os testes automatizados, incluindo os de integração com
+PostgreSQL temporário. O [relatório técnico](doc/relatorio-tecnico.md)
+descreve a consulta Criteria e a autenticação.
 
 ## Etapa 1 — modelo JPA
 
